@@ -1,0 +1,42 @@
+{
+    "schema_version": 1,
+    "generated_at": "2026-12-02T13:06:33+00:00",
+    "providers": {
+        "arvancloud": {
+            "file": "arvancloud.json",
+            "sha256": "695235927ec99f30928423a6169c40d74df848d07174260bf69e28d06620b454",
+            "ipv4_count": 14,
+            "ipv6_count": 0
+        },
+        "aws_cloudfront": {
+            "file": "aws_cloudfront.json",
+            "sha256": "200c8a3855aef5a2b2c696d77da1c1084c66c42362c077ae4b054f779cd8ea2b",
+            "ipv4_count": 217,
+            "ipv6_count": 35
+        },
+        "bunny": {
+            "file": "bunny.json",
+            "sha256": "4d5ebef47713582eafa5df9e6240b0f59d2f0f4838932e268869d4a38c3ea1b2",
+            "ipv4_count": 606,
+            "ipv6_count": 350
+        },
+        "cloudflare": {
+            "file": "cloudflare.json",
+            "sha256": "038c2753b2d1d2b416b30faf27093cfb1fdf55ceb48209dcb6f58a3bd9d7b71b",
+            "ipv4_count": 15,
+            "ipv6_count": 7
+        },
+        "fastly": {
+            "file": "fastly.json",
+            "sha256": "3b0583facf980a85d97e280318e8d22526e50d7b587479ed917030a45a2dd9e5",
+            "ipv4_count": 21,
+            "ipv6_count": 3
+        },
+        "google_cloud": {
+            "file": "google_cloud.json",
+            "sha256": "0f5d958f79225407620bbee3086aa13f1d8d178fa906d4eca2adb7b8e19c4be9",
+            "ipv4_count": 132,
+            "ipv6_count": 16
+        }
+    }
+}
