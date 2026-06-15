@@ -1,0 +1,10 @@
+{
+  "providers": {
+    "cloudflare": {
+      "display_name": "Cloudflare",
+      "fetched_at": "2026-06-01T00:00:00+00:00",
+      "ipv4": ["173.245.48.0/20"],
+      "ipv6": ["2400:cb00::/32"]
+    }
+  }
+}
