@@ -1,0 +1,357 @@
+# Daily (and manual) refresh of bundled proxy IP archives.
+# Idempotent: commits, tags, and releases only when archives change and tests pass.
+#
+# Pinned action SHAs (immutable):
+#   actions/checkout@v4.2.2          -> 11bd71901bbe5b1630ceea73d27597364c9af683
+#   shivammathur/setup-php@2.40.0    -> eb7c497e18156a6bbabfef1d3a82760b9eda3962
+#
+# Expects:
+#   - php bin/update-archives.php (or composer script update-archives)
+#   - pest / phpunit tests
+#   - version in composer.json "version" field and/or VERSION file
+#   - CHANGELOG.md at repo root
+
+name: Update Proxies
+
+on:
+  schedule:
+    # Daily at 06:17 UTC (off-peak, avoids :00 stampede)
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      allow_partial:
+        description: 'Allow partial provider success (default: all-or-nothing)'
+        required: false
+        type: boolean
+        default: false
+      skip_release:
+        description: 'Update archives/tests only; skip version bump, tag, and release'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-proxies
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Fetch, validate, and release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, bcmath
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Snapshot archives before update
+        id: before
+        run: |
+          set -euo pipefail
+          if [ -d resources/proxies ]; then
+            find resources/proxies -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/archives-before.sha256
+          else
+            touch /tmp/archives-before.sha256
+          fi
+          sha256sum /tmp/archives-before.sha256 | awk '{print $1}' > /tmp/archives-before.root
+
+      - name: Update archives
+        env:
+          EDGE_TRUST_ALLOW_PARTIAL: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_partial && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          # All-or-nothing by default: any provider failure fails this step unless allow_partial=true.
+          EXTRA=(--diff-json=/tmp/edge-trust-archive-diff.json)
+          if [ "${EDGE_TRUST_ALLOW_PARTIAL}" = "1" ]; then
+            EXTRA+=(--allow-partial)
+          fi
+
+          if [ -f bin/update-archives.php ]; then
+            php bin/update-archives.php "${EXTRA[@]}"
+          elif composer run-script --list 2>/dev/null | grep -q 'update-archives'; then
+            composer update-archives -- "${EXTRA[@]}"
+          else
+            echo "Neither bin/update-archives.php nor composer script update-archives was found." >&2
+            exit 1
+          fi
+
+          if [ -f /tmp/edge-trust-archive-diff.json ]; then
+            cp /tmp/edge-trust-archive-diff.json "$RUNNER_TEMP/edge-trust-archive-diff.json"
+          fi
+
+      - name: Detect archive changes
+        id: changes
+        run: |
+          set -euo pipefail
+          if [ -d resources/proxies ]; then
+            find resources/proxies -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/archives-after.sha256
+          else
+            touch /tmp/archives-after.sha256
+          fi
+
+          if cmp -s /tmp/archives-before.sha256 /tmp/archives-after.sha256; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No archive changes detected."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Archive changes detected."
+            diff -u /tmp/archives-before.sha256 /tmp/archives-after.sha256 || true
+          fi
+
+      - name: Validate archives
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          if php artisan list --raw 2>/dev/null | grep -q '^edge-trust:validate'; then
+            php artisan edge-trust:validate
+          elif [ -f vendor/bin/pest ]; then
+            # Fallback: rely on package tests that assert archive integrity
+            echo "edge-trust:validate unavailable in this checkout context; continuing to tests."
+          else
+            echo "Unable to locate a validation entry point." >&2
+            exit 1
+          fi
+
+      - name: Run test suite
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          if [ -f vendor/bin/pest ]; then
+            vendor/bin/pest --colors=always
+          elif [ -f vendor/bin/phpunit ]; then
+            vendor/bin/phpunit
+          else
+            echo "Neither pest nor phpunit found under vendor/bin." >&2
+            exit 1
+          fi
+
+      - name: Bump patch version and changelog
+        id: version
+        if: steps.changes.outputs.changed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.skip_release)
+        run: |
+          set -euo pipefail
+
+          read_version() {
+            if [ -f VERSION ]; then
+              tr -d '[:space:]' < VERSION
+            elif [ -f composer.json ] && php -r 'exit(isset(json_decode(file_get_contents("composer.json"), true)["version"])?0:1);'; then
+              php -r 'echo json_decode(file_get_contents("composer.json"), true)["version"];'
+            else
+              echo "0.0.0"
+            fi
+          }
+
+          OLD="$(read_version)"
+          IFS=. read -r MAJOR MINOR PATCH <<< "${OLD}"
+          PATCH=$((PATCH + 1))
+          NEW="${MAJOR}.${MINOR}.${PATCH}"
+
+          if [ -f VERSION ]; then
+            printf '%s\n' "$NEW" > VERSION
+          fi
+
+          if [ -f composer.json ]; then
+            php -r '
+              $f = "composer.json";
+              $j = json_decode(file_get_contents($f), true, 512, JSON_THROW_ON_ERROR);
+              $j["version"] = $argv[1];
+              file_put_contents($f, json_encode($j, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+            ' "$NEW"
+          fi
+
+          DATE="$(date -u +%Y-%m-%d)"
+          if [ ! -f CHANGELOG.md ]; then
+            printf '# Changelog\n\n' > CHANGELOG.md
+          fi
+
+          DIFF_FILE="$RUNNER_TEMP/edge-trust-archive-diff.json"
+          DIFF_SECTION="$(mktemp)"
+          echo "- Refresh bundled proxy IP archives from official provider sources." >> "$DIFF_SECTION"
+          echo >> "$DIFF_SECTION"
+          if [ -f "$DIFF_FILE" ]; then
+            php -r '
+              $diff = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
+              $any = false;
+              foreach (($diff["providers"] ?? []) as $provider => $entry) {
+                if (empty($entry["changed"])) {
+                  continue;
+                }
+                $any = true;
+                printf(
+                  "- `%s`: IPv4 +%d/-%d (%d → %d), IPv6 +%d/-%d (%d → %d)\n",
+                  $provider,
+                  count($entry["ipv4"]["added"] ?? []),
+                  count($entry["ipv4"]["removed"] ?? []),
+                  (int) ($entry["ipv4"]["before"] ?? 0),
+                  (int) ($entry["ipv4"]["after"] ?? 0),
+                  count($entry["ipv6"]["added"] ?? []),
+                  count($entry["ipv6"]["removed"] ?? []),
+                  (int) ($entry["ipv6"]["before"] ?? 0),
+                  (int) ($entry["ipv6"]["after"] ?? 0),
+                );
+              }
+              if (!$any) {
+                echo "- No per-provider CIDR membership changes detected (metadata/checksum-only update).\n";
+              }
+            ' "$DIFF_FILE" >> "$DIFF_SECTION"
+          else
+            echo "- Per-provider CIDR diffs unavailable for this run." >> "$DIFF_SECTION"
+          fi
+
+          TMP="$(mktemp)"
+          {
+            echo "# Changelog"
+            echo
+            echo "## ${NEW} - ${DATE}"
+            echo
+            echo "### Changed"
+            echo
+            cat "$DIFF_SECTION"
+            echo
+            # Drop a leading "# Changelog" heading from the existing file if present
+            if grep -q '^# Changelog' CHANGELOG.md; then
+              tail -n +2 CHANGELOG.md | sed -e '1{/^$/d}'
+            else
+              cat CHANGELOG.md
+            fi
+          } > "$TMP"
+          mv "$TMP" CHANGELOG.md
+
+          echo "old=${OLD}" >> "$GITHUB_OUTPUT"
+          echo "new=${NEW}" >> "$GITHUB_OUTPUT"
+          echo "Bumped version ${OLD} -> ${NEW}"
+
+      - name: Commit archive updates
+        id: commit
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A resources/proxies || true
+          git add -A VERSION composer.json CHANGELOG.md 2>/dev/null || true
+
+          if git diff --cached --quiet; then
+            echo "committed=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing to commit after staging."
+            exit 0
+          fi
+
+          if [ -n "${{ steps.version.outputs.new }}" ]; then
+            MSG="chore(proxies): refresh archives for v${{ steps.version.outputs.new }}"
+          else
+            MSG="chore(proxies): refresh bundled IP archives"
+          fi
+
+          git commit -m "$MSG"
+          git push
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Tag and create GitHub Release
+        if: |
+          steps.changes.outputs.changed == 'true'
+          && steps.commit.outputs.committed == 'true'
+          && steps.version.outputs.new != ''
+          && !(github.event_name == 'workflow_dispatch' && inputs.skip_release)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v${{ steps.version.outputs.new }}"
+
+          # Idempotent: skip if tag already exists
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag ${TAG} already exists; skipping tag/release."
+            exit 0
+          fi
+
+          git tag -a "$TAG" -m "EdgeTrust ${TAG} — proxy archive refresh"
+          git push origin "$TAG"
+
+          NOTES="$(mktemp)"
+          DIFF_FILE="$RUNNER_TEMP/edge-trust-archive-diff.json"
+          {
+            echo "## Proxy archive refresh"
+            echo
+            echo "Automated update of bundled CDN / edge IP ranges from official sources."
+            echo
+            echo "- Previous version: \`v${{ steps.version.outputs.old }}\`"
+            echo "- New version: \`${TAG}\`"
+            echo
+            echo "### Per-provider changes"
+            echo
+            if [ -f "$DIFF_FILE" ]; then
+              php -r '
+                $diff = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
+                $any = false;
+                foreach (($diff["providers"] ?? []) as $provider => $entry) {
+                  if (empty($entry["changed"])) {
+                    continue;
+                  }
+                  $any = true;
+                  $a4 = $entry["ipv4"]["added"] ?? [];
+                  $r4 = $entry["ipv4"]["removed"] ?? [];
+                  $a6 = $entry["ipv6"]["added"] ?? [];
+                  $r6 = $entry["ipv6"]["removed"] ?? [];
+                  echo "#### {$provider}\n\n";
+                  printf(
+                    "IPv4 +%d/-%d (%d → %d), IPv6 +%d/-%d (%d → %d)\n\n",
+                    count($a4),
+                    count($r4),
+                    (int) ($entry["ipv4"]["before"] ?? 0),
+                    (int) ($entry["ipv4"]["after"] ?? 0),
+                    count($a6),
+                    count($r6),
+                    (int) ($entry["ipv6"]["before"] ?? 0),
+                    (int) ($entry["ipv6"]["after"] ?? 0)
+                  );
+                  $printList = static function (string $title, array $cidrs): void {
+                    if ($cidrs === []) {
+                      return;
+                    }
+                    echo $title . ":\n";
+                    foreach ($cidrs as $cidr) {
+                      echo "- `{$cidr}`\n";
+                    }
+                    echo "\n";
+                  };
+                  $printList("Added IPv4", $a4);
+                  $printList("Removed IPv4", $r4);
+                  $printList("Added IPv6", $a6);
+                  $printList("Removed IPv6", $r6);
+                }
+                if (!$any) {
+                  echo "No per-provider CIDR membership changes detected.\n";
+                }
+              ' "$DIFF_FILE"
+            else
+              echo "Per-provider CIDR diffs were not produced for this run."
+              echo
+            fi
+            echo
+            echo "See CHANGELOG.md for details."
+          } > "$NOTES"
+
+          gh release create "$TAG" \
+            --title "EdgeTrust ${TAG}" \
+            --notes-file "$NOTES" \
+            --verify-tag
