@@ -7,13 +7,19 @@ namespace Hosni\EdgeTrust\Data;
 use Hosni\EdgeTrust\Enums\ProxySource;
 use JsonSerializable;
 
+use function array_map;
+use function array_merge;
+use function array_values;
+use function count;
+use function is_array;
+
 final class ProxyRangeSet implements JsonSerializable
 {
     /**
      * @param  list<string>  $ipv4
      * @param  list<string>  $ipv6
      * @param  list<string>  $sourceUrls
-     * @param  array<string, mixed>  $metadata
+     * @param  array<string, string|int|bool|null|list<string>>  $metadata
      */
     public function __construct(
         public readonly string $provider,
@@ -55,7 +61,18 @@ final class ProxyRangeSet implements JsonSerializable
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{
+     *     provider: string,
+     *     display_name: string,
+     *     fetched_at: string|null,
+     *     source: string,
+     *     source_urls: list<string>,
+     *     ipv4: list<string>,
+     *     ipv6: list<string>,
+     *     ipv4_count: int,
+     *     ipv6_count: int,
+     *     metadata: array<string, string|int|bool|null|list<string>>
+     * }
      */
     public function toArray(): array
     {
@@ -74,7 +91,16 @@ final class ProxyRangeSet implements JsonSerializable
     }
 
     /**
-     * @param  array<string, mixed>  $data
+     * @param  array{
+     *     provider?: string,
+     *     display_name?: string,
+     *     fetched_at?: string|null,
+     *     source?: string,
+     *     source_urls?: list<string|int>,
+     *     ipv4?: list<string|int>,
+     *     ipv6?: list<string|int>,
+     *     metadata?: array<string, string|int|bool|null|list<string>>
+     * }  $data
      */
     public static function fromArray(array $data, ?ProxySource $source = null): self
     {
@@ -91,7 +117,18 @@ final class ProxyRangeSet implements JsonSerializable
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{
+     *     provider: string,
+     *     display_name: string,
+     *     fetched_at: string|null,
+     *     source: string,
+     *     source_urls: list<string>,
+     *     ipv4: list<string>,
+     *     ipv6: list<string>,
+     *     ipv4_count: int,
+     *     ipv6_count: int,
+     *     metadata: array<string, string|int|bool|null|list<string>>
+     * }
      */
     public function jsonSerialize(): array
     {

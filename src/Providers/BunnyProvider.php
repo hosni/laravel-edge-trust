@@ -55,7 +55,7 @@ final class BunnyProvider extends AbstractProvider
     }
 
     /**
-     * @return list<mixed>
+     * @return list<string|int|float|bool|null>
      */
     private function decodeJsonList(string $body, string $url): array
     {
@@ -70,6 +70,7 @@ final class BunnyProvider extends AbstractProvider
             ));
         }
 
+        /** @var list<string|int|float|bool|null> $decoded */
         return $decoded;
     }
 }

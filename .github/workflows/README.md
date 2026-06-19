@@ -13,9 +13,9 @@ Pinned third-party actions use full commit SHAs (immutable). Tags in comments ar
 
 ## Workflows
 
-- **`tests.yml`** — Pint, PHPStan, Pest on PHP 8.2–8.4 × Laravel 11/12 (Laravel 13 when resolvable).
+- **`tests.yml`** — Pint, PHPStan, Pest on PHP 8.2–8.4 × Laravel 10/11/12 (Laravel 13 when resolvable).
 - **`docs.yml`** — Build VitePress and deploy to GitHub Pages on docs changes.
-- **`update-proxies.yml`** — Daily archive refresh, tests, patch bump, changelog, tag, and release when ranges change.
+- **`update-proxies.yml`** — Runs `bin/update-archives.php` (Symfony Console); commit message + release notes come from the command’s `--summary-dir` artifacts. CI only tests, commits, tags, and releases.
 
 ## Pages setup
 

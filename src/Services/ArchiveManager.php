@@ -8,9 +8,38 @@ use Hosni\EdgeTrust\Data\ProxyRangeSet;
 use Hosni\EdgeTrust\Enums\ProxySource;
 use Hosni\EdgeTrust\Exceptions\ArchiveException;
 
+use function array_key_exists;
+use function array_keys;
+use function array_map;
+use function array_merge;
+use function array_values;
+use function bin2hex;
+use function file_get_contents;
+use function file_put_contents;
+use function gmdate;
+use function hash;
+use function hash_equals;
+use function implode;
+use function is_array;
+use function is_dir;
+use function is_file;
+use function json_decode;
+use function json_encode;
+use function mkdir;
+use function random_bytes;
+use function rename;
+use function sprintf;
+use function unlink;
+
 final class ArchiveManager
 {
-    /** @var array<string, mixed>|null */
+    /**
+     * @var array{
+     *     schema_version: int,
+     *     generated_at: string,
+     *     providers: array<string, array{file: string, sha256: string, ipv4_count?: int, ipv6_count?: int}>
+     * }|null
+     */
     private ?array $manifest = null;
 
     public function __construct(
@@ -36,7 +65,6 @@ final class ArchiveManager
      */
     public function providers(): array
     {
-        /** @var array<string, mixed> $providers */
         $providers = $this->manifest()['providers'] ?? [];
 
         return array_values(array_map('strval', array_keys($providers)));
@@ -81,7 +109,7 @@ final class ArchiveManager
         }
 
         try {
-            /** @var array<string, mixed> $decoded */
+            /** @var array{provider?: string, display_name?: string, ipv4?: list<string|int>, ipv6?: list<string|int>, fetched_at?: string|null, source_urls?: list<string>, metadata?: array<string, string|int|bool|null|list<string>>} $decoded */
             $decoded = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
             throw new ArchiveException(
@@ -124,7 +152,11 @@ final class ArchiveManager
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{
+     *     schema_version: int,
+     *     generated_at: string,
+     *     providers: array<string, array{file: string, sha256: string, ipv4_count?: int, ipv6_count?: int}>
+     * }
      */
     public function manifest(): array
     {
@@ -145,7 +177,7 @@ final class ArchiveManager
         }
 
         try {
-            /** @var array<string, mixed> $decoded */
+            /** @var array{schema_version?: int, generated_at?: string, providers?: array<string, array{file: string, sha256: string, ipv4_count?: int, ipv6_count?: int}>} $decoded */
             $decoded = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
             throw new ArchiveException(
@@ -158,7 +190,11 @@ final class ArchiveManager
             throw new ArchiveException('Manifest missing schema_version or providers.');
         }
 
-        return $this->manifest = $decoded;
+        return $this->manifest = [
+            'schema_version' => (int) $decoded['schema_version'],
+            'generated_at' => (string) ($decoded['generated_at'] ?? ''),
+            'providers' => $decoded['providers'],
+        ];
     }
 
     /**
@@ -236,7 +272,7 @@ final class ArchiveManager
     }
 
     /**
-     * @param  array<string, mixed>  $decoded
+     * @param  array{provider?: string, display_name?: string, ipv4?: list<string|int>, ipv6?: list<string|int>}  $decoded
      */
     private function assertArchiveShape(array $decoded, string $provider): void
     {

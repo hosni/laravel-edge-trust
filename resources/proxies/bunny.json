@@ -1,7 +1,7 @@
 {
     "provider": "bunny",
     "display_name": "Bunny CDN",
-    "fetched_at": "2026-12-02T13:06:33+00:00",
+    "fetched_at": "2026-12-02T14:04:10+00:00",
     "source_urls": [
         "https://bunnycdn.com/api/system/edgeserverlist",
         "https://bunnycdn.com/api/system/edgeserverlist/ipv6"
@@ -969,6 +969,7 @@
     "metadata": {
         "format": "bunny-edgeserverlist-hosts",
         "note": "Host IPs converted to /32 or /128 CIDR",
-        "built_from": "cache"
+        "validation_warnings": [],
+        "rejected_count": 0
     }
 }

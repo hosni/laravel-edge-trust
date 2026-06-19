@@ -12,10 +12,18 @@ use Hosni\EdgeTrust\Services\IpRangeValidator;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Http;
 
+use function array_merge;
+use function count;
+use function implode;
+use function is_array;
+use function json_decode;
+use function sprintf;
+use function str_contains;
+
 abstract class AbstractProvider implements ProxyProvider
 {
     /**
-     * @param  array<string, mixed>  $httpOptions
+     * @param  array<string, string|int|bool|null>  $httpOptions
      */
     public function __construct(
         protected readonly IpRangeValidator $validator,
@@ -36,7 +44,7 @@ abstract class AbstractProvider implements ProxyProvider
      * Parse upstream payloads into raw CIDR/host lists before validation.
      *
      * @param  array<string, string>  $bodies  URL => response body
-     * @return array{ipv4: list<string>, ipv6: list<string>, metadata?: array<string, mixed>}
+     * @return array{ipv4: list<string>, ipv6: list<string>, metadata?: array<string, string|int|bool|null|list<string>>}
      */
     abstract protected function parse(array $bodies): array;
 
@@ -137,7 +145,7 @@ abstract class AbstractProvider implements ProxyProvider
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<int|string, string|int|float|bool|null|array<int|string, string|int|float|bool|null|array<int|string, string|int|float|bool|null>>>
      */
     protected function decodeJson(string $body, string $url): array
     {
@@ -160,7 +168,43 @@ abstract class AbstractProvider implements ProxyProvider
             ));
         }
 
+        /** @var array<int|string, string|int|float|bool|null|array<int|string, string|int|float|bool|null|array<int|string, string|int|float|bool|null>>> $decoded */
         return $decoded;
+    }
+
+    /**
+     * @param  string|int|float|bool|null|array<int|string, string|int|float|bool|null|array<int|string, string|int|float|bool|null>>  $value
+     */
+    protected function metaString(string|int|float|bool|null|array $value): ?string
+    {
+        if ($value === null || is_array($value)) {
+            return null;
+        }
+
+        return (string) $value;
+    }
+
+    /**
+     * @param  array<int|string, string|int|float|bool|null|array<int|string, string|int|float|bool|null>>  $values
+     * @return list<string>
+     */
+    protected function stringList(array $values): array
+    {
+        $out = [];
+
+        foreach ($values as $value) {
+            if (is_array($value)) {
+                continue;
+            }
+
+            $string = (string) $value;
+
+            if ($string !== '') {
+                $out[] = $string;
+            }
+        }
+
+        return $out;
     }
 
     /**
