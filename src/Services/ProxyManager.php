@@ -161,6 +161,14 @@ final class ProxyManager
         return array_keys($this->registeredProviders());
     }
 
+    /**
+     * @return list<string>
+     */
+    public function enabledProviders(): array
+    {
+        return $this->resolver->enabledProviders();
+    }
+
     public function makeProvider(string $name): ProxyProvider
     {
         $class = $this->registeredProviders()[$name] ?? null;

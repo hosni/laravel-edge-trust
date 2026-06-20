@@ -7,6 +7,13 @@ namespace Hosni\EdgeTrust\Console\Commands;
 use Hosni\EdgeTrust\Services\ProxyManager;
 use Illuminate\Console\Command;
 
+use function array_map;
+use function array_values;
+use function class_basename;
+use function config;
+use function implode;
+use function in_array;
+
 class ProvidersCommand extends Command
 {
     protected $signature = 'edge-trust:providers';
@@ -15,9 +22,9 @@ class ProvidersCommand extends Command
 
     public function handle(ProxyManager $manager): int
     {
-        $configured = config('edge-trust.providers', []);
-        $enabled = is_array($configured) && $configured !== []
-            ? array_map('strval', $configured)
+        $configured = (array) config('edge-trust.providers', []);
+        $enabled = $configured !== []
+            ? array_values(array_map('strval', $configured))
             : $manager->providerNames();
 
         $rows = [];

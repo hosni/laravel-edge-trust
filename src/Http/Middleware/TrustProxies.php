@@ -7,6 +7,13 @@ namespace Hosni\EdgeTrust\Http\Middleware;
 use Hosni\EdgeTrust\Services\ProxyManager;
 use Illuminate\Http\Middleware\TrustProxies as Middleware;
 use Illuminate\Http\Request;
+use ReflectionClass;
+use ReflectionProperty;
+
+use function config;
+use function is_array;
+use function is_int;
+use function is_string;
 
 /**
  * EdgeTrust-aware TrustProxies middleware.
@@ -14,6 +21,9 @@ use Illuminate\Http\Request;
  * Replace (do not silently stack-overwrite) your application's TrustProxies
  * middleware with this class, or call EdgeTrust::proxies() from your own
  * TrustProxies::proxies() override.
+ *
+ * Compatible with Laravel 10+ (Laravel 11+ static {@see Middleware::at()} /
+ * {@see Middleware::withHeaders()} overrides are honored when present).
  */
 class TrustProxies extends Middleware
 {
@@ -46,8 +56,10 @@ class TrustProxies extends Middleware
      */
     protected function proxies()
     {
-        if (static::$alwaysTrustProxies !== null) {
-            return static::$alwaysTrustProxies;
+        $always = $this->alwaysTrustProxies();
+
+        if ($always !== null) {
+            return $always;
         }
 
         if ($this->proxies !== null) {
@@ -63,8 +75,77 @@ class TrustProxies extends Middleware
         return $resolved;
     }
 
+    /**
+     * Header bitfield trusted from proxies.
+     *
+     * On Laravel 10 the parent middleware reads {@see $headers} via
+     * getTrustedHeaderNames(); this method exists for Laravel 11+ and tests.
+     */
     protected function headers()
     {
-        return static::$alwaysTrustHeaders ?: $this->headers;
+        $always = $this->alwaysTrustHeaders();
+
+        if ($always !== null) {
+            return $always;
+        }
+
+        return $this->headers;
+    }
+
+    /**
+     * Laravel 11+ parent static; absent on Laravel 10.
+     *
+     * @return array<int, string>|string|null
+     */
+    private function alwaysTrustProxies(): array|string|null
+    {
+        $property = $this->parentStaticProperty('alwaysTrustProxies');
+
+        if ($property === null) {
+            return null;
+        }
+
+        $value = $property->getValue();
+
+        if ($value === null || is_string($value)) {
+            return $value;
+        }
+
+        if (is_array($value)) {
+            /** @var array<int, string> $value */
+            return $value;
+        }
+
+        return null;
+    }
+
+    /**
+     * Laravel 11+ parent static; absent on Laravel 10.
+     */
+    private function alwaysTrustHeaders(): ?int
+    {
+        $property = $this->parentStaticProperty('alwaysTrustHeaders');
+
+        if ($property === null) {
+            return null;
+        }
+
+        $value = $property->getValue();
+
+        return is_int($value) && $value !== 0 ? $value : null;
+    }
+
+    private function parentStaticProperty(string $property): ?ReflectionProperty
+    {
+        $reflection = new ReflectionClass(Middleware::class);
+
+        if (! $reflection->hasProperty($property)) {
+            return null;
+        }
+
+        $prop = $reflection->getProperty($property);
+        $prop->setAccessible(true);
+
+        return $prop;
     }
 }

@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static void registerProvider(string $name, string $providerClass)
  * @method static array<string, class-string> registeredProviders()
  * @method static list<string> providerNames()
+ * @method static list<string> enabledProviders()
  * @method static \Hosni\EdgeTrust\Contracts\ProxyProvider makeProvider(string $name)
  * @method static ProxyMode mode()
  * @method static array<string, mixed> status()

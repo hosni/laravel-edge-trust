@@ -27,18 +27,84 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3', '8.4']
-        laravel: ['11.*', '12.*']
         include:
-          # Laravel 13 when available on Packagist; exclude combinations that cannot resolve.
+          # Laravel 10
+          - php: '8.2'
+            laravel: '10.*'
+            testbench: '8.*'
+            pest: '^2.34'
+            pest_plugin: '^2.4'
+            larastan: '^2.9'
+            run_analyse: true
+          - php: '8.3'
+            laravel: '10.*'
+            testbench: '8.*'
+            pest: '^2.34'
+            pest_plugin: '^2.4'
+            larastan: '^2.9'
+            run_analyse: false
+
+          # Laravel 11
+          - php: '8.2'
+            laravel: '11.*'
+            testbench: '9.*'
+            pest: '^3.0'
+            pest_plugin: '^3.0'
+            larastan: '^3.0'
+            run_analyse: true
+          - php: '8.3'
+            laravel: '11.*'
+            testbench: '9.*'
+            pest: '^3.0'
+            pest_plugin: '^3.0'
+            larastan: '^3.0'
+            run_analyse: false
+          - php: '8.4'
+            laravel: '11.*'
+            testbench: '9.*'
+            pest: '^3.0'
+            pest_plugin: '^3.0'
+            larastan: '^3.0'
+            run_analyse: false
+
+          # Laravel 12
+          - php: '8.2'
+            laravel: '12.*'
+            testbench: '10.*'
+            pest: '^3.0|^4.0'
+            pest_plugin: '^3.0|^4.0'
+            larastan: '^3.0'
+            run_analyse: true
+          - php: '8.3'
+            laravel: '12.*'
+            testbench: '10.*'
+            pest: '^3.0|^4.0'
+            pest_plugin: '^3.0|^4.0'
+            larastan: '^3.0'
+            run_analyse: false
+          - php: '8.4'
+            laravel: '12.*'
+            testbench: '10.*'
+            pest: '^3.0|^4.0'
+            pest_plugin: '^3.0|^4.0'
+            larastan: '^3.0'
+            run_analyse: false
+
+          # Laravel 13 (when resolvable on Packagist)
           - php: '8.3'
             laravel: '13.*'
+            testbench: '11.*'
+            pest: '^4.0'
+            pest_plugin: '^4.0'
+            larastan: '^3.0'
+            run_analyse: true
           - php: '8.4'
             laravel: '13.*'
-        exclude:
-          # Adjust if a Laravel major drops an older PHP version.
-          - php: '8.2'
-            laravel: '13.*'
+            testbench: '11.*'
+            pest: '^4.0'
+            pest_plugin: '^4.0'
+            larastan: '^3.0'
+            run_analyse: false
 
     steps:
       - name: Checkout
@@ -54,13 +120,25 @@ jobs:
 
       - name: Install dependencies
         run: |
-          composer require "laravel/framework:${{ matrix.laravel }}" --no-interaction --no-update
+          # Laravel 10 is EOL on Packagist advisories; allow install for compatibility CI only.
+          if [[ "${{ matrix.laravel }}" == 10.* ]]; then
+            composer config audit.block-insecure false
+          fi
+          composer require \
+            "laravel/framework:${{ matrix.laravel }}" \
+            "orchestra/testbench:${{ matrix.testbench }}" \
+            "pestphp/pest:${{ matrix.pest }}" \
+            "pestphp/pest-plugin-laravel:${{ matrix.pest_plugin }}" \
+            "larastan/larastan:${{ matrix.larastan }}" \
+            --dev --no-interaction --no-update
           composer update --prefer-dist --no-interaction --no-progress
 
       - name: Pint (test)
+        if: matrix.run_analyse
         run: vendor/bin/pint --test
 
       - name: PHPStan
+        if: matrix.run_analyse
         run: vendor/bin/phpstan analyse --memory-limit=1G
 
       - name: Pest
