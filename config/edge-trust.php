@@ -10,6 +10,19 @@ use Hosni\EdgeTrust\Providers\FastlyProvider;
 use Hosni\EdgeTrust\Providers\GoogleCloudProvider;
 use Illuminate\Http\Request;
 
+$edgeTrustCsv = static function (mixed $value): array {
+    if ($value === null || $value === '') {
+        return [];
+    }
+
+    return array_values(array_filter(array_map(
+        static fn (string $item): string => trim($item),
+        explode(',', (string) $value),
+    )));
+};
+
+$providers = env('EDGE_TRUST_PROVIDERS', '*');
+
 return [
 
     /*
@@ -30,18 +43,16 @@ return [
     | Enabled Providers
     |--------------------------------------------------------------------------
     |
-    | Leave empty to enable all registered providers. Otherwise list keys.
+    | Comma-separated keys via EDGE_TRUST_PROVIDERS (no config publish needed).
+    | Default: cloudflare. Empty string or * enables every registered provider.
+    |
+    | Example: EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,fastly
     |
     */
 
-    'providers' => [
-        'cloudflare',
-        // 'aws_cloudfront',
-        // 'fastly',
-        // 'bunny',
-        // 'google_cloud',
-        // 'arvancloud',
-    ],
+    'providers' => ($providers === '*' || $providers === null)
+        ? []
+        : $edgeTrustCsv($providers),
 
     /*
     |--------------------------------------------------------------------------
@@ -88,15 +99,14 @@ return [
     |--------------------------------------------------------------------------
     | Custom / Exclude Ranges
     |--------------------------------------------------------------------------
+    |
+    | Comma-separated CIDRs via EDGE_TRUST_CUSTOM_RANGES / EDGE_TRUST_EXCLUDE_RANGES.
+    |
     */
 
-    'custom_ranges' => [
-        // '203.0.113.0/24',
-    ],
+    'custom_ranges' => $edgeTrustCsv(env('EDGE_TRUST_CUSTOM_RANGES')),
 
-    'exclude_ranges' => [
-        // '198.51.100.0/24',
-    ],
+    'exclude_ranges' => $edgeTrustCsv(env('EDGE_TRUST_EXCLUDE_RANGES')),
 
     'custom_provider_ranges' => [
         // 'my-proxy' => ['203.0.113.10/32'],
@@ -109,7 +119,7 @@ return [
     */
 
     'cache' => [
-        'store' => env('EDGE_TRUST_CACHE_STORE', null), // null = default
+        'store' => env('EDGE_TRUST_CACHE_STORE') ?: null, // null = default
         'prefix' => env('EDGE_TRUST_CACHE_PREFIX', 'edge-trust'),
         'ttl' => (int) env('EDGE_TRUST_CACHE_TTL', 60 * 60 * 24), // 24h
         'stale_ttl' => (int) env('EDGE_TRUST_CACHE_STALE_TTL', 60 * 60 * 24 * 7), // 7d
@@ -126,7 +136,7 @@ return [
         'timeout' => (int) env('EDGE_TRUST_HTTP_TIMEOUT', 30),
         'connect_timeout' => (int) env('EDGE_TRUST_HTTP_CONNECT_TIMEOUT', 10),
         'user_agent' => env('EDGE_TRUST_HTTP_USER_AGENT', 'hosni/laravel-edge-trust'),
-        'reject_non_global' => true,
+        'reject_non_global' => filter_var(env('EDGE_TRUST_REJECT_NON_GLOBAL', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
     /*
@@ -136,7 +146,7 @@ return [
     */
 
     'registry' => [
-        'url' => env('EDGE_TRUST_REGISTRY_URL'),
+        'url' => env('EDGE_TRUST_REGISTRY_URL') ?: null,
     ],
 
     /*
@@ -146,8 +156,8 @@ return [
     */
 
     'archives' => [
-        'path' => null, // null = package resources/proxies
-        'verify_checksums' => true,
+        'path' => env('EDGE_TRUST_ARCHIVES_PATH') ?: null, // null = package resources/proxies
+        'verify_checksums' => filter_var(env('EDGE_TRUST_VERIFY_CHECKSUMS', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
     /*
@@ -157,8 +167,8 @@ return [
     */
 
     'validation' => [
-        'reject_non_global' => true,
-        'reject_non_global_custom' => false,
+        'reject_non_global' => filter_var(env('EDGE_TRUST_REJECT_NON_GLOBAL', true), FILTER_VALIDATE_BOOLEAN),
+        'reject_non_global_custom' => filter_var(env('EDGE_TRUST_REJECT_NON_GLOBAL_CUSTOM', false), FILTER_VALIDATE_BOOLEAN),
         'min_prefixes_default' => 1,
         'min_prefixes' => [
             'cloudflare' => 5,
@@ -181,9 +191,9 @@ return [
     */
 
     'fallback' => [
-        'use_last_known_good' => true,
-        'use_bundled' => true,
-        'fail_open_empty' => false,
+        'use_last_known_good' => filter_var(env('EDGE_TRUST_USE_LAST_KNOWN_GOOD', true), FILTER_VALIDATE_BOOLEAN),
+        'use_bundled' => filter_var(env('EDGE_TRUST_USE_BUNDLED', true), FILTER_VALIDATE_BOOLEAN),
+        'fail_open_empty' => filter_var(env('EDGE_TRUST_FAIL_OPEN_EMPTY', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     /*
@@ -206,8 +216,8 @@ return [
     */
 
     'logging' => [
-        'enabled' => env('EDGE_TRUST_LOGGING', true),
-        'channel' => env('EDGE_TRUST_LOG_CHANNEL', null),
+        'enabled' => filter_var(env('EDGE_TRUST_LOGGING', true), FILTER_VALIDATE_BOOLEAN),
+        'channel' => env('EDGE_TRUST_LOG_CHANNEL') ?: null,
     ],
 
     /*
@@ -215,15 +225,15 @@ return [
     | Scheduled Sync
     |--------------------------------------------------------------------------
     |
-    | When schedule_sync is true, the service provider registers
-    | edge-trust:sync on the given cron expression (requires scheduler).
+    | When schedule is true, the service provider registers edge-trust:sync
+    | on the given cron expression (requires scheduler).
     |
     */
 
     'sync' => [
-        'schedule' => env('EDGE_TRUST_SCHEDULE_SYNC', true),
+        'schedule' => filter_var(env('EDGE_TRUST_SCHEDULE_SYNC', true), FILTER_VALIDATE_BOOLEAN),
         'cron' => env('EDGE_TRUST_SYNC_CRON', '0 */6 * * *'),
-        'force' => false,
+        'force' => filter_var(env('EDGE_TRUST_SYNC_FORCE', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
 ];
