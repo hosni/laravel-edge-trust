@@ -20,13 +20,24 @@ class SyncCommand extends Command
         $provider = $this->option('provider');
         $force = (bool) $this->option('force');
 
-        $keys = is_string($provider) && $provider !== '' ? [$provider] : null;
-        $results = $manager->sync($keys, $force);
+        $keys = is_string($provider) && $provider !== ''
+            ? [$provider]
+            : $manager->enabledProviders();
+
+        if ($keys === []) {
+            $this->warn('No providers enabled.');
+
+            return self::INVALID;
+        }
 
         $failed = 0;
         $skipped = 0;
+        $total = count($keys);
 
-        foreach ($results as $result) {
+        foreach ($keys as $index => $key) {
+            $this->comment(sprintf('[%d/%d] Syncing %s…', $index + 1, $total, $key));
+
+            $result = $manager->syncOne($key, $force);
             $label = $result->provider;
 
             if ($result->skipped) {
@@ -50,7 +61,7 @@ class SyncCommand extends Command
             return self::FAILURE;
         }
 
-        if ($skipped > 0 && $skipped === count($results)) {
+        if ($skipped > 0 && $skipped === $total) {
             return self::INVALID;
         }
 

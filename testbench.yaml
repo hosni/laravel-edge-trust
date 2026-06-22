@@ -1,0 +1,6 @@
+providers:
+  - Hosni\EdgeTrust\EdgeTrustServiceProvider
+
+env:
+  CACHE_STORE: array
+  CACHE_DRIVER: array

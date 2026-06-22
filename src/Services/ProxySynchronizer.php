@@ -10,6 +10,7 @@ use Hosni\EdgeTrust\Data\ProxyRangeSet;
 use Hosni\EdgeTrust\Data\SyncResult;
 use Hosni\EdgeTrust\Exceptions\SyncException;
 use Hosni\EdgeTrust\Repositories\HybridRepository;
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Psr\Log\LoggerInterface;
@@ -54,19 +55,15 @@ final class ProxySynchronizer
         $lock = null;
 
         try {
-            if ($this->cache->getStore() instanceof LockProvider) {
-                /** @var LockProvider $store */
-                $store = $this->cache->getStore();
-                $lock = $store->lock($this->lockPrefix . ':' . $providerKey, $this->lockSeconds);
+            $lock = $this->acquireLock($providerKey);
 
-                if (! $lock->get()) {
-                    return new SyncResult(
-                        provider: $providerKey,
-                        success: false,
-                        skipped: true,
-                        message: 'Sync already in progress (lock not acquired).',
-                    );
-                }
+            if ($lock === false) {
+                return new SyncResult(
+                    provider: $providerKey,
+                    success: false,
+                    skipped: true,
+                    message: 'Sync already in progress (lock not acquired).',
+                );
             }
 
             /** @var ProxyProvider $provider */
@@ -170,7 +167,45 @@ final class ProxySynchronizer
                 message: $e->getMessage(),
             );
         } finally {
-            $lock?->release();
+            $this->releaseLock($lock instanceof Lock ? $lock : null);
+        }
+    }
+
+    /**
+     * @return Lock|false|null Lock when held; false when contended; null when locking is unavailable.
+     */
+    private function acquireLock(string $providerKey): Lock|false|null
+    {
+        if (! $this->cache->getStore() instanceof LockProvider) {
+            return null;
+        }
+
+        try {
+            /** @var LockProvider $store */
+            $store = $this->cache->getStore();
+            $lock = $store->lock($this->lockPrefix.':'.$providerKey, $this->lockSeconds);
+
+            return $lock->get() ? $lock : false;
+        } catch (\Throwable $e) {
+            $this->logger?->warning('EdgeTrust sync lock unavailable; continuing without lock.', [
+                'provider' => $providerKey,
+                'exception' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
+
+    private function releaseLock(?Lock $lock): void
+    {
+        if ($lock === null) {
+            return;
+        }
+
+        try {
+            $lock->release();
+        } catch (\Throwable) {
+            // Lock backends (e.g. missing cache_locks table) must not abort sync results.
         }
     }
 
