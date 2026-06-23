@@ -1,11 +1,11 @@
 # Configuration
 
-After publishing, EdgeTrust is configured in `config/edge-trust.php`.
+Prefer `.env` so you do not have to publish `config/edge-trust.php`. Publish only when you need nested options (custom provider classes, per-provider validation maps, header bitfields).
 
 ## Mode
 
-```php
-'mode' => env('EDGE_TRUST_MODE', 'hybrid'),
+```ini
+EDGE_TRUST_MODE=hybrid
 ```
 
 | Mode | Description |
@@ -18,22 +18,21 @@ See [Modes](/concepts/modes) for trade-offs.
 
 ## Providers
 
-List the provider keys you want enabled. An empty array enables all registered providers:
-
-```php
-'providers' => [
-    'cloudflare',
-    // 'aws_cloudfront',
-    // 'fastly',
-    // 'bunny',
-    // 'google_cloud',
-    // 'arvancloud',
-],
+```ini
+EDGE_TRUST_PROVIDERS=cloudflare
+# EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,fastly
+# EDGE_TRUST_PROVIDERS=*
 ```
+
+| Value | Effect |
+| --- | --- |
+| unset | Defaults to `cloudflare` |
+| comma-separated keys | Only those providers |
+| empty or `*` | Every registered provider |
 
 Only enable providers that sit in front of your origin. Trusting unused ranges widens the set of IPs Laravel will treat as proxies.
 
-Override a provider's resolution source when needed:
+Override a provider's resolution source in published config when needed:
 
 ```php
 'provider_sources' => [
@@ -43,65 +42,65 @@ Override a provider's resolution source when needed:
 
 ## Custom ranges
 
-```php
-'custom_ranges' => [
-    // '203.0.113.0/24',
-],
-
-'exclude_ranges' => [
-    // '198.51.100.0/24',
-],
+```ini
+EDGE_TRUST_CUSTOM_RANGES=203.0.113.0/24,2001:db8::/32
+EDGE_TRUST_EXCLUDE_RANGES=198.51.100.0/24
 ```
 
 See [Custom IP ranges](/guides/custom-ip-ranges).
 
 ## Cache
 
-```php
-'cache' => [
-    'store' => env('EDGE_TRUST_CACHE_STORE', null), // null = default
-    'prefix' => env('EDGE_TRUST_CACHE_PREFIX', 'edge-trust'),
-    'ttl' => (int) env('EDGE_TRUST_CACHE_TTL', 60 * 60 * 24),
-    'stale_ttl' => (int) env('EDGE_TRUST_CACHE_STALE_TTL', 60 * 60 * 24 * 7),
-    'lock_seconds' => (int) env('EDGE_TRUST_SYNC_LOCK', 120),
-],
+```ini
+EDGE_TRUST_CACHE_STORE=
+EDGE_TRUST_CACHE_PREFIX=edge-trust
+EDGE_TRUST_CACHE_TTL=86400
+EDGE_TRUST_CACHE_STALE_TTL=604800
+EDGE_TRUST_SYNC_LOCK=120
 ```
 
-Resolved ranges are cached after a successful load. HTTP fetches are **never** performed on every request — see [Caching](/concepts/caching).
+Resolved ranges are cached after a successful load. HTTP fetches are **never** performed on every HTTP request — see [Caching](/concepts/caching).
 
-## Validation
+## Validation & fallbacks
 
-```php
-'validation' => [
-    'reject_non_global' => true,
-    'reject_non_global_custom' => false,
-    'min_prefixes_default' => 1,
-    'min_prefixes' => [
-        'cloudflare' => 5,
-        'aws_cloudfront' => 10,
-        // …
-    ],
-    'max_change_percent_default' => 50.0,
-],
+```ini
+EDGE_TRUST_REJECT_NON_GLOBAL=true
+EDGE_TRUST_REJECT_NON_GLOBAL_CUSTOM=false
+EDGE_TRUST_VERIFY_CHECKSUMS=true
+EDGE_TRUST_USE_LAST_KNOWN_GOOD=true
+EDGE_TRUST_USE_BUNDLED=true
+EDGE_TRUST_FAIL_OPEN_EMPTY=false
 ```
 
-Failed validation aborts an update and preserves the previous archive. Details: [Validation](/concepts/validation) and [Security](/advanced/security).
+Per-provider `min_prefixes` / `max_change_percent` maps stay in published config. Details: [Validation](/concepts/validation) and [Security](/advanced/security).
 
 ## Environment variables
 
-Common overrides:
-
 ```ini
 EDGE_TRUST_MODE=hybrid
+EDGE_TRUST_PROVIDERS=cloudflare
+EDGE_TRUST_CUSTOM_RANGES=
+EDGE_TRUST_EXCLUDE_RANGES=
 EDGE_TRUST_CACHE_STORE=
 EDGE_TRUST_CACHE_PREFIX=edge-trust
 EDGE_TRUST_CACHE_TTL=86400
 EDGE_TRUST_CACHE_STALE_TTL=604800
 EDGE_TRUST_SYNC_LOCK=120
 EDGE_TRUST_HTTP_TIMEOUT=30
+EDGE_TRUST_HTTP_CONNECT_TIMEOUT=10
+EDGE_TRUST_REGISTRY_URL=
+EDGE_TRUST_ARCHIVES_PATH=
+EDGE_TRUST_VERIFY_CHECKSUMS=true
+EDGE_TRUST_REJECT_NON_GLOBAL=true
+EDGE_TRUST_REJECT_NON_GLOBAL_CUSTOM=false
+EDGE_TRUST_USE_LAST_KNOWN_GOOD=true
+EDGE_TRUST_USE_BUNDLED=true
+EDGE_TRUST_FAIL_OPEN_EMPTY=false
 EDGE_TRUST_SCHEDULE_SYNC=true
 EDGE_TRUST_SYNC_CRON="0 */6 * * *"
+EDGE_TRUST_SYNC_FORCE=false
 EDGE_TRUST_LOGGING=true
+EDGE_TRUST_LOG_CHANNEL=
 ```
 
 Full key reference: [Configuration reference](/reference/config).

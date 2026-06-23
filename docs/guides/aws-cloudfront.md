@@ -10,10 +10,8 @@ EdgeTrust filters entries where the service is `CLOUDFRONT` (IPv4 and IPv6 prefi
 
 ## Enable
 
-```php
-'providers' => [
-    'aws_cloudfront',
-],
+```ini
+EDGE_TRUST_PROVIDERS=aws_cloudfront
 ```
 
 Provider key: `aws_cloudfront` (underscore).

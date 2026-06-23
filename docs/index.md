@@ -21,5 +21,5 @@ features:
   - title: Security-first updates
     details: Rejects global ranges, verifies checksums, writes atomically, and preserves the previous archive when validation fails.
   - title: Laravel-native workflow
-    details: Artisan commands, scheduling, caching, and TrustProxies integration for Laravel 11, 12, and 13 on PHP 8.2+.
+    details: Artisan commands, scheduling, caching, and TrustProxies integration for Laravel 10–13 on PHP 8.2+.
 ---

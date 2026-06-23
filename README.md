@@ -23,7 +23,7 @@ EdgeTrust keeps your `TrustProxies` middleware aligned with real CDN / edge netw
 ## Requirements
 
 - PHP 8.2+
-- Laravel 11, 12, or 13
+- Laravel 10+, 11, 12, or 13
 
 ## Installation
 
@@ -31,9 +31,17 @@ EdgeTrust keeps your `TrustProxies` middleware aligned with real CDN / edge netw
 composer require hosni/laravel-edge-trust
 ```
 
-Publish the config:
+Publishing config is optional — most apps only need `.env`:
+
+```ini
+EDGE_TRUST_MODE=hybrid
+EDGE_TRUST_PROVIDERS=cloudflare
+# EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,fastly
+# EDGE_TRUST_PROVIDERS=*   # every registered provider
+```
 
 ```bash
+# optional — only if you need nested validation / custom provider classes
 php artisan vendor:publish --tag=edge-trust-config
 ```
 
@@ -42,38 +50,21 @@ php artisan vendor:publish --tag=edge-trust-config
 Replace your application `TrustProxies` middleware with EdgeTrust’s (do **not** silently stack both):
 
 ```php
-// bootstrap/app.php (Laravel 11+)
+// bootstrap/app.php — Laravel 11+
 ->withMiddleware(function (Middleware $middleware) {
-    $middleware->replace(
-        \Illuminate\Http\Middleware\TrustProxies::class,
-        \Hosni\EdgeTrust\Http\Middleware\TrustProxies::class,
-    );
+    $middleware->trustProxies(at: \Hosni\EdgeTrust\Facades\EdgeTrust::proxies());
 })
 ```
 
-Or override `proxies()` in your own middleware:
-
 ```php
-protected function proxies()
-{
-    return \Hosni\EdgeTrust\Facades\EdgeTrust::proxies();
-}
+// app/Http/Kernel.php — Laravel 10
+protected $middleware = [
+    \Hosni\EdgeTrust\Http\Middleware\TrustProxies::class,
+    // ...
+];
 ```
 
-Enable providers in `config/edge-trust.php`:
-
-```php
-'mode' => 'hybrid',
-
-'providers' => [
-    'cloudflare',
-    // 'aws_cloudfront',
-    // 'fastly',
-    // 'bunny',
-    // 'google_cloud',
-    // 'arvancloud',
-],
-```
+Laravel 9 and below are outside the supported constraint range (`^10.0`). See the [Trust Proxies guide](https://hosni.github.io/laravel-edge-trust/guides/trust-proxies.html) for full examples.
 
 Schedule refreshes (registered automatically when `sync.schedule` is true):
 
@@ -131,9 +122,13 @@ Implement `Hosni\EdgeTrust\Contracts\ProxyProvider` or extend `AbstractProvider`
 
 ```bash
 composer update-archives
-# or offline from cached downloads:
-php bin/update-archives.php --from-cache=/tmp
+# or with CI artifacts:
+php bin/update-archives.php --summary-dir=/tmp/edge-trust-summary
+# offline from cached downloads (same provider parsers via Http fake):
+php bin/update-archives.php --from-cache=/tmp --summary-dir=/tmp/edge-trust-summary
 ```
+
+The Symfony Console command reuses package providers (no duplicated parsers) and writes `summary.json`, `commit-message.txt`, `release-notes.md`, and `changelog-entry.md` for CI.
 
 Archives live in `resources/proxies/*.json` with `manifest.json` (schema version, SHA-256 checksums, counts).
 

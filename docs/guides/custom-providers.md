@@ -10,11 +10,12 @@ Declaratively in config:
 'custom_providers' => [
     'my-proxy' => \App\EdgeTrust\MyCustomProxyProvider::class,
 ],
+```
 
-'providers' => [
-    'cloudflare',
-    'my-proxy',
-],
+Then enable it (alongside built-ins) via `.env`:
+
+```ini
+EDGE_TRUST_PROVIDERS=cloudflare,my-proxy
 ```
 
 Or at boot:

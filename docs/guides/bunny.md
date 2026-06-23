@@ -11,10 +11,8 @@ EdgeTrust combines published IPv4 and IPv6 edge addresses into the trusted set f
 
 ## Enable
 
-```php
-'providers' => [
-    'bunny',
-],
+```ini
+EDGE_TRUST_PROVIDERS=bunny
 ```
 
 ## Notes

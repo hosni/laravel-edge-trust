@@ -5,7 +5,7 @@ EdgeTrust keeps Laravel's trusted proxy configuration in sync with the IP ranges
 ## Requirements
 
 - PHP 8.2 or newer
-- Laravel 11, 12, or 13
+- Laravel 10+, 11, 12, or 13
 - Network access from your application (runtime / hybrid modes) or a scheduled sync job when refreshing ranges
 
 ## Quick start
@@ -16,32 +16,21 @@ EdgeTrust keeps Laravel's trusted proxy configuration in sync with the IP ranges
 composer require hosni/laravel-edge-trust
 ```
 
-2. Publish the configuration file:
+2. Enable the providers you terminate TLS with (no config publish required):
 
-```bash
-php artisan vendor:publish --tag=edge-trust-config
+```ini
+# .env
+EDGE_TRUST_MODE=hybrid
+EDGE_TRUST_PROVIDERS=cloudflare
 ```
 
-3. Enable the providers you terminate TLS with (for example Cloudflare):
+Comma-separate multiple keys (`cloudflare,aws_cloudfront`). Use `EDGE_TRUST_PROVIDERS=` or `*` for every registered provider. Default when unset is `cloudflare`.
 
-```php
-// config/edge-trust.php
+Publishing `config/edge-trust.php` is optional — only needed for nested options (custom provider classes, per-provider min-prefixes, …).
 
-'providers' => [
-    'cloudflare',
-    // 'aws_cloudfront',
-    // 'fastly',
-    // 'bunny',
-    // 'google_cloud',
-    // 'arvancloud',
-],
-```
+3. Wire EdgeTrust into Laravel's trusted proxies middleware. EdgeTrust does **not** silently replace your middleware stack — see [Trust Proxies](/guides/trust-proxies).
 
-Leave `providers` empty to enable every registered provider.
-
-4. Wire EdgeTrust into Laravel's trusted proxies middleware. EdgeTrust does **not** silently replace your middleware stack — see [Trust Proxies](/guides/trust-proxies).
-
-5. Choose a [mode](/concepts/modes) (`bundled`, `runtime`, or `hybrid`) and optionally schedule [sync](/advanced/scheduling).
+4. Optionally schedule [sync](/advanced/scheduling) (registered automatically when `EDGE_TRUST_SCHEDULE_SYNC` is true).
 
 ## What EdgeTrust does
 

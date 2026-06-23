@@ -31,7 +31,7 @@ These commands fetch enabled providers, validate payloads, and write archives at
 
 ### In package maintenance (upstream)
 
-The repository CI runs `php bin/update-archives.php` (or `composer update-archives`) on a schedule to regenerate `resources/proxies`, bump the patch version, update the changelog, and publish a release when ranges change.
+The repository CI runs the Symfony Console entrypoint `php bin/update-archives.php` (or `composer update-archives`) on a schedule. That command fetches via the same provider classes as the package, writes archive files, and exports commit/release summary artifacts. The workflow only runs tests, commits with the exported message, and publishes the exported release notes.
 
 ## Integrity
 

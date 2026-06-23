@@ -23,16 +23,14 @@ There is no JSON envelope — EdgeTrust parses this as `plain-cidr-lines`.
 
 ## Enable
 
-```php
-'providers' => [
-    'arvancloud',
-],
+```ini
+EDGE_TRUST_PROVIDERS=arvancloud
 ```
 
 ## Typical setup
 
 1. Terminate TLS at ArvanCloud CDN / reverse proxy in front of Laravel.
-2. Enable the ArvanCloud provider in `config/edge-trust.php`.
+2. Enable the ArvanCloud provider via `EDGE_TRUST_PROVIDERS`.
 3. Wire EdgeTrust CIDRs into Laravel TrustProxies — see [Trust Proxies](/guides/trust-proxies).
 4. Restrict origin firewall rules to ArvanCloud ranges when possible — see [Origin firewall](/advanced/origin-firewall).
 5. Schedule sync so ranges stay current — see [Scheduling](/advanced/scheduling).

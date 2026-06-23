@@ -17,15 +17,13 @@ Google Cloud ranges are documented as Google-owned frontend IP ranges from `goog
 
 ## Enable and disable
 
-```php
-'providers' => [
-    'cloudflare',
-    // 'aws_cloudfront',
-    // 'arvancloud',
-],
+```ini
+EDGE_TRUST_PROVIDERS=cloudflare
+# EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,arvancloud
+# EDGE_TRUST_PROVIDERS=*
 ```
 
-An empty `providers` array enables every registered provider. Omitted keys are disabled when the list is non-empty.
+Unset defaults to `cloudflare`. Empty or `*` enables every registered provider. When a non-empty list is set, omitted keys are disabled.
 
 Override how a provider resolves data:
 

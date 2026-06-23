@@ -8,10 +8,8 @@ EdgeTrust loads Fastly public IP addresses from Fastly's official API.
 
 ## Enable
 
-```php
-'providers' => [
-    'fastly',
-],
+```ini
+EDGE_TRUST_PROVIDERS=fastly
 ```
 
 ## Usage

@@ -11,10 +11,8 @@ These endpoints are Cloudflare's documented source for proxy IP ranges used when
 
 ## Enable
 
-```php
-'providers' => [
-    'cloudflare',
-],
+```ini
+EDGE_TRUST_PROVIDERS=cloudflare
 ```
 
 ## TrustProxies

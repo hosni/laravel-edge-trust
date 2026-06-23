@@ -2,7 +2,7 @@
 
 ## Client IP is still the CDN hop
 
-1. Confirm providers are enabled in `config/edge-trust.php`.
+1. Confirm providers are enabled (`EDGE_TRUST_PROVIDERS` or published `config/edge-trust.php`).
 2. Confirm TrustProxies uses `EdgeTrust::proxies()` or the package middleware — installing alone does nothing.
 3. Check forwarded headers match your edge (`config/edge-trust.headers`).
 4. Ensure the TCP peer Laravel sees is actually in the trusted CIDR set (`edge-trust:list`).

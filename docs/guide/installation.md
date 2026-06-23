@@ -13,15 +13,26 @@ Package discovery registers the service provider automatically for Laravel appli
 | Composer package | `hosni/laravel-edge-trust` |
 | Namespace | `Hosni\EdgeTrust` |
 | PHP | 8.2+ |
-| Laravel | 11 / 12 / 13 |
+| Laravel | 10+ / 11 / 12 / 13 |
 
-## Publish configuration
+## Configure via `.env` (recommended)
+
+Most installs never publish config. Enable providers and common toggles in `.env`:
+
+```ini
+EDGE_TRUST_MODE=hybrid
+EDGE_TRUST_PROVIDERS=cloudflare
+```
+
+See [Configuration](/guide/configuration) for the full env list.
+
+## Optional: publish configuration
 
 ```bash
 php artisan vendor:publish --tag=edge-trust-config
 ```
 
-This creates `config/edge-trust.php` in your application. Adjust modes, providers, cache, and validation options there.
+Use a published `config/edge-trust.php` only when you need options that are not env-driven (custom provider classes, per-provider validation floors, header bitfields, …).
 
 ## Optional: publish archives
 

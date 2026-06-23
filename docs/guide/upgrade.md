@@ -11,7 +11,7 @@ Review the published `config/edge-trust.php` diff carefully — do not blindly o
 
 ## Config shape notes
 
-- `providers` is a **list of keys** (`['cloudflare']`), not a nested `enabled` map.
+- `providers` is a **list of keys** (or `EDGE_TRUST_PROVIDERS` comma list), not a nested `enabled` map.
 - Built-in keys use underscores: `aws_cloudfront`, `google_cloud`.
 - Cache key is `prefix` (not `key_prefix`).
 - Facade method for CIDRs is `EdgeTrust::proxies()` (not `ips()`).
@@ -27,7 +27,9 @@ php artisan edge-trust:status
 
 ## Laravel / PHP
 
-EdgeTrust targets PHP 8.2+ and Laravel 11 / 12 / 13. Check `composer.json` constraints for the version you install.
+EdgeTrust targets PHP 8.2+ and Laravel 10+ / 11 / 12 / 13. Check `composer.json` constraints for the version you install.
+
+Laravel 10 is end-of-life upstream; prefer 11+ when you can. EdgeTrust still supports 10+ for apps that have not upgraded yet.
 
 ## Breaking changes
 

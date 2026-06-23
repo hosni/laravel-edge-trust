@@ -4,21 +4,16 @@ Use configuration when you need extra trusted proxies (office VPN, private load 
 
 ## Include extra ranges
 
-```php
-'custom_ranges' => [
-    '203.0.113.0/24',
-    '2001:db8::/32',
-],
+```ini
+EDGE_TRUST_CUSTOM_RANGES=203.0.113.0/24,2001:db8::/32
 ```
 
-These CIDRs are merged into the resolved trusted proxy list for all modes.
+These CIDRs are merged into the resolved trusted proxy list for all modes. You can also set `custom_ranges` in a published config file.
 
 ## Exclude ranges
 
-```php
-'exclude_ranges' => [
-    '198.51.100.0/24',
-],
+```ini
+EDGE_TRUST_EXCLUDE_RANGES=198.51.100.0/24
 ```
 
 Excluded prefixes are removed from the final set after providers and custom ranges are combined.

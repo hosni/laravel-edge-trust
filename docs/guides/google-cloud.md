@@ -8,10 +8,8 @@ EdgeTrust can load Google-owned frontend IP ranges from Google's published `goog
 
 ## Enable
 
-```php
-'providers' => [
-    'google_cloud',
-],
+```ini
+EDGE_TRUST_PROVIDERS=google_cloud
 ```
 
 Provider key: `google_cloud` (underscore).
