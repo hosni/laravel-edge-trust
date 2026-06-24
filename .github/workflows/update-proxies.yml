@@ -1,7 +1,7 @@
 # Refresh bundled proxy archives. Commit / tag / release only when ranges change.
 # Commit message + release notes come from bin/update-archives.php (Symfony Console).
 #
-# Pinned: actions/checkout@v4.2.2, shivammathur/setup-php@2.40.0
+# Pinned: actions/checkout@v7.0.1, shivammathur/setup-php@2.40.0
 
 name: Update Proxies
 
@@ -35,7 +35,7 @@ jobs:
     env:
       SUMMARY_DIR: ${{ runner.temp }}/edge-trust-summary
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
