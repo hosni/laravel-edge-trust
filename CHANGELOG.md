@@ -4,19 +4,7 @@ All notable changes to `hosni/laravel-edge-trust` will be documented in this fil
 
 ## [Unreleased]
 
-### Added
-
-- Drive common settings from `.env` without publishing config (`EDGE_TRUST_PROVIDERS`, custom/exclude ranges, fallbacks, checksums, sync force, …)
-
-### Changed
-
-- Expand framework support to **Laravel 10+** (previously 11+)
-- Make `TrustProxies` middleware compatible with Laravel 10 (no `alwaysTrust*` statics)
-- Replace the messy `bin/update-archives.php` script with a Symfony Console command that reuses provider classes and exports commit/release summaries
-- Slim `update-proxies` GitHub Action so CI only orchestrates git/gh around those exported artifacts
-- Tighten Composer dist contents via `.gitattributes` `export-ignore`
-
-## [0.1.0] - 2026-06-18
+## [0.1.0] - 2026-06-25
 
 ### Added
 
@@ -29,5 +17,14 @@ All notable changes to `hosni/laravel-edge-trust` will be documented in this fil
 - Cache layer with last-known-good stale fallback and sync locking
 - IP/CIDR validation with non-global rejection and sanity thresholds
 - Custom provider registration via facade / config
-- `bin/update-archives.php` archive regeneration script
+- Drive common settings from `.env` without publishing config (`EDGE_TRUST_PROVIDERS`, custom/exclude ranges, fallbacks, checksums, sync force, …)
+- Symfony Console `bin/update-archives.php` that reuses provider classes and exports CI commit/release summaries
 - Pest tests, PHPStan (Larastan) level 8, Laravel Pint
+
+### Changed
+
+- Expand framework support to **Laravel 10+** / 11 / 12 / 13
+- Make `TrustProxies` middleware compatible with Laravel 10 (no `alwaysTrust*` statics)
+- Slim `update-proxies` GitHub Action so CI only orchestrates git/gh around exported artifacts
+- Tighten Composer dist contents via `.gitattributes` `export-ignore`
+- Stream `edge-trust:sync` / `update` output per provider and harden sync locks
