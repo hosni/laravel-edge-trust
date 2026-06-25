@@ -81,7 +81,7 @@ class TrustProxies extends Middleware
      * On Laravel 10 the parent middleware reads {@see $headers} via
      * getTrustedHeaderNames(); this method exists for Laravel 11+ and tests.
      */
-    protected function headers()
+    protected function headers(): int
     {
         $always = $this->alwaysTrustHeaders();
 

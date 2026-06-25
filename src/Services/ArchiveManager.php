@@ -272,7 +272,7 @@ final class ArchiveManager
     }
 
     /**
-     * @param  array{provider?: string, display_name?: string, ipv4?: list<string|int>, ipv6?: list<string|int>}  $decoded
+     * @param  array<string, mixed>  $decoded
      */
     private function assertArchiveShape(array $decoded, string $provider): void
     {
@@ -286,7 +286,10 @@ final class ArchiveManager
             }
         }
 
-        if (! is_array($decoded['ipv4']) || ! is_array($decoded['ipv6'])) {
+        $ipv4 = $decoded['ipv4'];
+        $ipv6 = $decoded['ipv6'];
+
+        if (! is_array($ipv4) || ! is_array($ipv6)) {
             throw new ArchiveException(sprintf(
                 'Archive for [%s] ipv4/ipv6 must be arrays',
                 $provider,
