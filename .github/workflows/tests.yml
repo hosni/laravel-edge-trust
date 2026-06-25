@@ -120,8 +120,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # Laravel 10 is EOL on Packagist advisories; allow install for compatibility CI only.
-          if [[ "${{ matrix.laravel }}" == 10.* ]]; then
+          # Laravel 10/11 are blocked by Packagist advisories; allow install for compatibility CI only.
+          if [[ "${{ matrix.laravel }}" == 10.* || "${{ matrix.laravel }}" == 11.* ]]; then
             composer config audit.block-insecure false
           fi
           composer require \

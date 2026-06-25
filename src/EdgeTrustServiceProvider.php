@@ -42,7 +42,6 @@ use function array_merge;
 use function array_values;
 use function config;
 use function dirname;
-use function is_array;
 use function is_string;
 use function method_exists;
 
@@ -50,7 +49,7 @@ class EdgeTrustServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/edge-trust.php', 'edge-trust');
+        $this->mergeConfigFrom(__DIR__ . '/../config/edge-trust.php', 'edge-trust');
 
         $this->app->singleton(
             IpRangeValidator::class,
@@ -63,7 +62,7 @@ class EdgeTrustServiceProvider extends ServiceProvider
             $path = config('edge-trust.archives.path');
 
             return new ArchiveManager(
-                path: is_string($path) ? $path : dirname(__DIR__).'/resources/proxies',
+                path: is_string($path) ? $path : dirname(__DIR__) . '/resources/proxies',
                 validator: $app->make(IpRangeValidator::class),
                 verifyChecksums: (bool) config('edge-trust.archives.verify_checksums', true),
             );
@@ -171,7 +170,7 @@ class EdgeTrustServiceProvider extends ServiceProvider
                     repository: $app->make(HybridRepository::class),
                     validator: $app->make(IpRangeValidator::class),
                     cache: $cache,
-                    lockPrefix: (string) config('edge-trust.cache.prefix', 'edge-trust').':sync-lock',
+                    lockPrefix: (string) config('edge-trust.cache.prefix', 'edge-trust') . ':sync-lock',
                     lockSeconds: (int) config('edge-trust.cache.lock_seconds', 120),
                     validationConfig: (array) config('edge-trust.validation', []),
                     logger: $logger,
@@ -217,7 +216,7 @@ class EdgeTrustServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->publishes([
-                __DIR__.'/../config/edge-trust.php' => config_path('edge-trust.php'),
+                __DIR__ . '/../config/edge-trust.php' => config_path('edge-trust.php'),
             ], 'edge-trust-config');
 
             $this->commands([

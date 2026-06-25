@@ -183,7 +183,7 @@ final class ProxySynchronizer
         try {
             /** @var LockProvider $store */
             $store = $this->cache->getStore();
-            $lock = $store->lock($this->lockPrefix.':'.$providerKey, $this->lockSeconds);
+            $lock = $store->lock($this->lockPrefix . ':' . $providerKey, $this->lockSeconds);
 
             return $lock->get() ? $lock : false;
         } catch (\Throwable $e) {
