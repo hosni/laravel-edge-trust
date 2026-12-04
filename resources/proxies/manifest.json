@@ -1,40 +1,40 @@
 {
     "schema_version": 1,
-    "generated_at": "2026-12-02T14:04:06+00:00",
+    "generated_at": "2026-12-04T06:43:10+00:00",
     "providers": {
         "arvancloud": {
             "file": "arvancloud.json",
-            "sha256": "0ff8e6e8d6b340e279169c7405173fddcf91d0a15ef389845cf251df9dfd24c7",
+            "sha256": "c6dd2f0c5f773ed851d92452c4af5ea9c8709ccfb2053b4b5687e67515ce2028",
             "ipv4_count": 14,
             "ipv6_count": 0
         },
         "aws_cloudfront": {
             "file": "aws_cloudfront.json",
-            "sha256": "fc9ce53848ae54dd62f5e94e701fe0a35c8147cf8b1b2d69d1328705e7b2aa2f",
+            "sha256": "029de9b119dd69b9a001e5c2e4ab6ac1916a8dd32b3c1b15985121d967f0786d",
             "ipv4_count": 217,
             "ipv6_count": 35
         },
         "bunny": {
             "file": "bunny.json",
-            "sha256": "acae9daef229f1f542b75d81f99b4a112ce6bca74c6210658d68779c59e9c8d8",
-            "ipv4_count": 606,
+            "sha256": "e5e7e0e4997f1e67faa82ef67b6290240e64d6ce8fd2740bb8e43e193e5c0e16",
+            "ipv4_count": 605,
             "ipv6_count": 350
         },
         "cloudflare": {
             "file": "cloudflare.json",
-            "sha256": "b259897bd603a1bd60c58997e0f6a6ea99f4fe44716add492d025fc6c8426469",
+            "sha256": "0913c13251167066e3694c116e12b57912358992c02d24e221c94ac16c0e3b79",
             "ipv4_count": 15,
             "ipv6_count": 7
         },
         "fastly": {
             "file": "fastly.json",
-            "sha256": "2c48f21e99b0f2f73421b02023840c910bc372f2bde791575b7950be86ee8d19",
+            "sha256": "d42e13facf2e282f31148fe8716b38d5604569f998c97b943e2b2ee93493bcd1",
             "ipv4_count": 21,
             "ipv6_count": 3
         },
         "google_cloud": {
             "file": "google_cloud.json",
-            "sha256": "8ff488c2bf21f2fe315276c1d55ffbb386490b6509caeb4a9b48a45d3b32eb3e",
+            "sha256": "187155bffcf7b7fd95a7d55e4757c0a01d5c02c1ea33579e37f4bf42baf13ca1",
             "ipv4_count": 132,
             "ipv6_count": 16
         }

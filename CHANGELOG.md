@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 - 2026-12-04
+
+### Changed
+
+- Refresh bundled proxy IP archives from official provider sources.
+
+- `bunny`: IPv4 +0/-1 (606 → 605), IPv6 +0/-0 (350 → 350)
 All notable changes to `hosni/laravel-edge-trust` will be documented in this file.
 
 ## [Unreleased]
