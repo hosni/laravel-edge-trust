@@ -1,7 +1,7 @@
 {
     "provider": "bunny",
     "display_name": "Bunny CDN",
-    "fetched_at": "2026-12-04T06:43:12+00:00",
+    "fetched_at": "2026-12-05T15:39:11+00:00",
     "source_urls": [
         "https://bunnycdn.com/api/system/edgeserverlist",
         "https://bunnycdn.com/api/system/edgeserverlist/ipv6"
@@ -389,6 +389,7 @@
         "195.181.166.158/32",
         "195.201.109.59/32",
         "195.201.11.156/32",
+        "195.201.81.217/32",
         "195.206.229.69/32",
         "195.238.127.98/32",
         "195.69.140.112/32",

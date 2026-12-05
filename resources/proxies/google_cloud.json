@@ -1,7 +1,7 @@
 {
     "provider": "google_cloud",
     "display_name": "Google Cloud",
-    "fetched_at": "2026-12-04T06:43:12+00:00",
+    "fetched_at": "2026-12-05T15:39:11+00:00",
     "source_urls": [
         "https://www.gstatic.com/ipranges/goog.json"
     ],
@@ -159,8 +159,8 @@
     ],
     "metadata": {
         "format": "gstatic-goog-json",
-        "syncToken": "1796350805879",
-        "creationTime": "2026-12-03T18:20:05.879908",
+        "syncToken": "1796479567321",
+        "creationTime": "2026-12-05T06:06:07.321593",
         "limitation": "Uses goog.json Google-owned ranges commonly associated with Google frontends/CDN. This is broader than Cloud CDN edge ranges specifically and may include other Google services.",
         "validation_warnings": [],
         "rejected_count": 0
