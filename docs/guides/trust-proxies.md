@@ -162,4 +162,4 @@ Route::get('/debug-ip', function (Request $request) {
 
 With TrustProxies correctly configured and traffic arriving via your CDN, `$request->ip()` should reflect the end-user address (subject to header trust rules), not only the edge hop.
 
-Local Docker / nginx-proxy peers are usually **not** in CDN CIDR lists. `getTrustedProxies()` can be non-empty while `$request->ip()` still shows the container hop until the TCP peer is an enabled provider range (or you add that hop via `custom_ranges`).
+Local Docker / nginx-proxy peers are usually **not** in CDN CIDR lists. `getTrustedProxies()` can be non-empty while `$request->ip()` still shows the container hop until the TCP peer is an enabled provider range (or you add that hop via `EDGE_TRUST_CUSTOM_RANGES`, e.g. `172.16.0.0/12` — see [Custom IP ranges](/guides/custom-ip-ranges)).

@@ -36,7 +36,7 @@ Publishing config is optional — most apps only need `.env`:
 ```ini
 EDGE_TRUST_MODE=hybrid
 EDGE_TRUST_PROVIDERS=cloudflare
-# EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,fastly
+# EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,fastly,arvancloud
 # EDGE_TRUST_PROVIDERS=*   # every registered provider
 ```
 
