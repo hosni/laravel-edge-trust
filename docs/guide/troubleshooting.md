@@ -1,9 +1,19 @@
 # Troubleshooting
 
+## `A facade root has not been set` in `bootstrap/app.php`
+
+`withMiddleware` runs while the HTTP/Console kernel is resolved — **before** facades and provider boot. Calling `EdgeTrust::proxies()` there always fails (including on `artisan`).
+
+Use `$middleware->replace(Illuminate\…\TrustProxies::class, Hosni\EdgeTrust\…\TrustProxies::class)` or call `TrustProxies::at(EdgeTrust::proxies())` from a service provider `boot()` method. See [Trust Proxies](/guides/trust-proxies).
+
+## `getTrustedProxies()` is empty after `prepend`
+
+`$middleware->prepend(Hosni\EdgeTrust\Http\Middleware\TrustProxies::class)` leaves Illuminate's `TrustProxies` in the global stack. Illuminate runs later, clears trusted proxies, then sets none. Use **`replace`**, not prepend.
+
 ## Client IP is still the CDN hop
 
 1. Confirm providers are enabled (`EDGE_TRUST_PROVIDERS` or published `config/edge-trust.php`).
-2. Confirm TrustProxies uses `EdgeTrust::proxies()` or the package middleware — installing alone does nothing.
+2. Confirm TrustProxies was **replaced** with the package middleware (or `TrustProxies::at(EdgeTrust::proxies())` ran at boot) — installing alone does nothing.
 3. Check forwarded headers match your edge (`config/edge-trust.headers`).
 4. Ensure the TCP peer Laravel sees is actually in the trusted CIDR set (`edge-trust:list`).
 

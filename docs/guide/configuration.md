@@ -20,7 +20,7 @@ See [Modes](/concepts/modes) for trade-offs.
 
 ```ini
 EDGE_TRUST_PROVIDERS=cloudflare
-# EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,fastly
+# EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,fastly,arvancloud
 # EDGE_TRUST_PROVIDERS=*
 ```
 
@@ -45,9 +45,12 @@ Override a provider's resolution source in published config when needed:
 ```ini
 EDGE_TRUST_CUSTOM_RANGES=203.0.113.0/24,2001:db8::/32
 EDGE_TRUST_EXCLUDE_RANGES=198.51.100.0/24
+
+# Behind nginx in Docker / Compose (typical bridge + user-defined nets):
+# EDGE_TRUST_CUSTOM_RANGES=172.16.0.0/12
 ```
 
-See [Custom IP ranges](/guides/custom-ip-ranges).
+See [Custom IP ranges](/guides/custom-ip-ranges) for Docker / nginx-proxy examples.
 
 ## Cache
 

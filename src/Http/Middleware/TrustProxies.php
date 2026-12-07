@@ -18,9 +18,9 @@ use function is_string;
 /**
  * EdgeTrust-aware TrustProxies middleware.
  *
- * Replace (do not silently stack-overwrite) your application's TrustProxies
- * middleware with this class, or call EdgeTrust::proxies() from your own
- * TrustProxies::proxies() override.
+ * Replace Illuminate's TrustProxies (do not prepend — both must not run).
+ * Or call EdgeTrust::proxies() from a provider boot() / your own proxies()
+ * override — never from Laravel 11+ withMiddleware (facades not booted).
  *
  * Compatible with Laravel 10+ (Laravel 11+ static {@see Middleware::at()} /
  * {@see Middleware::withHeaders()} overrides are honored when present).

@@ -18,7 +18,7 @@ Enabled provider keys. Empty list = all registered providers.
 - **Format:** comma-separated keys; empty or `*` → all providers
 
 ```ini
-EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront
+EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,arvancloud
 ```
 
 Built-in keys: `cloudflare`, `aws_cloudfront`, `fastly`, `bunny`, `google_cloud`, `arvancloud`.
@@ -48,6 +48,12 @@ You can also call `EdgeTrust::registerProvider()` at boot.
 | `custom_ranges` | `EDGE_TRUST_CUSTOM_RANGES` | Comma-separated CIDRs merged into the trusted set |
 | `exclude_ranges` | `EDGE_TRUST_EXCLUDE_RANGES` | Comma-separated CIDRs removed after merge |
 | `custom_provider_ranges` | — | Per-provider static ranges (published config) |
+
+```ini
+EDGE_TRUST_CUSTOM_RANGES=203.0.113.0/24,2001:db8::/32
+# Docker / nginx-proxy Compose networks (see Custom IP ranges guide):
+# EDGE_TRUST_CUSTOM_RANGES=172.16.0.0/12
+```
 
 ## `cache`
 

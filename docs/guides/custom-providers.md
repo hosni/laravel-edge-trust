@@ -15,7 +15,7 @@ Declaratively in config:
 Then enable it (alongside built-ins) via `.env`:
 
 ```ini
-EDGE_TRUST_PROVIDERS=cloudflare,my-proxy
+EDGE_TRUST_PROVIDERS=cloudflare,arvancloud,my-proxy
 ```
 
 Or at boot:

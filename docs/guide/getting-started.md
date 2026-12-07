@@ -24,7 +24,7 @@ EDGE_TRUST_MODE=hybrid
 EDGE_TRUST_PROVIDERS=cloudflare
 ```
 
-Comma-separate multiple keys (`cloudflare,aws_cloudfront`). Use `EDGE_TRUST_PROVIDERS=` or `*` for every registered provider. Default when unset is `cloudflare`.
+Comma-separate multiple keys (`cloudflare,aws_cloudfront,arvancloud`). Use `EDGE_TRUST_PROVIDERS=` or `*` for every registered provider. Default when unset is `cloudflare`.
 
 Publishing `config/edge-trust.php` is optional — only needed for nested options (custom provider classes, per-provider min-prefixes, …).
 

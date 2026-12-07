@@ -46,7 +46,7 @@ return [
     | Comma-separated keys via EDGE_TRUST_PROVIDERS (no config publish needed).
     | Default: cloudflare. Empty string or * enables every registered provider.
     |
-    | Example: EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,fastly
+    | Example: EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,fastly,arvancloud
     |
     */
 
@@ -101,6 +101,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | Comma-separated CIDRs via EDGE_TRUST_CUSTOM_RANGES / EDGE_TRUST_EXCLUDE_RANGES.
+    |
+    | Example (CDN + lab): EDGE_TRUST_CUSTOM_RANGES=203.0.113.0/24
+    | Example (nginx in Docker/Compose — typical 172.16/12 nets):
+    |   EDGE_TRUST_CUSTOM_RANGES=172.16.0.0/12
+    | Prefer pinning known nets when possible, e.g. 172.17.0.0/16,172.21.0.0/16.
     |
     */
 

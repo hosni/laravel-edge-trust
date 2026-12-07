@@ -13,8 +13,11 @@ Returns trusted proxy CIDR strings for enabled providers (or a subset), resolved
 ```php
 $proxies = EdgeTrust::proxies();
 
-$middleware->trustProxies(at: $proxies);
+// OK from a service provider boot() / request path — NOT from withMiddleware:
+\Illuminate\Http\Middleware\TrustProxies::at($proxies);
 ```
+
+Prefer replacing the global middleware class in `bootstrap/app.php` so CIDRs resolve per request — see [Trust Proxies](/guides/trust-proxies).
 
 ## `ranges(?array $providers = null): array`
 
@@ -92,5 +95,5 @@ Access lower-level services when needed.
 
 ## Notes
 
-- Prefer `proxies()` from middleware / bootstrap so caching and mode rules apply.
+- Prefer the package `TrustProxies` middleware (`$middleware->replace(...)`) so caching and mode rules apply per request. Call `proxies()` from boot / request code only — never from `withMiddleware`.
 - Do not call remote provider HTTP APIs from the request hot path.

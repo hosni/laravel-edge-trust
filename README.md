@@ -36,7 +36,7 @@ Publishing config is optional — most apps only need `.env`:
 ```ini
 EDGE_TRUST_MODE=hybrid
 EDGE_TRUST_PROVIDERS=cloudflare
-# EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,fastly
+# EDGE_TRUST_PROVIDERS=cloudflare,aws_cloudfront,fastly,arvancloud
 # EDGE_TRUST_PROVIDERS=*   # every registered provider
 ```
 
@@ -47,14 +47,19 @@ php artisan vendor:publish --tag=edge-trust-config
 
 ## Quick start
 
-Replace your application `TrustProxies` middleware with EdgeTrust’s (do **not** silently stack both):
+Replace Laravel's global `TrustProxies` with EdgeTrust’s (do **not** prepend / stack both):
 
 ```php
 // bootstrap/app.php — Laravel 11+
 ->withMiddleware(function (Middleware $middleware) {
-    $middleware->trustProxies(at: \Hosni\EdgeTrust\Facades\EdgeTrust::proxies());
+    $middleware->replace(
+        \Illuminate\Http\Middleware\TrustProxies::class,
+        \Hosni\EdgeTrust\Http\Middleware\TrustProxies::class,
+    );
 })
 ```
+
+Do **not** call `EdgeTrust::proxies()` inside `withMiddleware` — that callback runs before facades boot (Artisan fatal: facade root has not been set). Prefer `replace`, or call `TrustProxies::at(EdgeTrust::proxies())` from a service provider `boot()` method.
 
 ```php
 // app/Http/Kernel.php — Laravel 10

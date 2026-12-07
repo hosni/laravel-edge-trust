@@ -18,6 +18,11 @@ All notable changes to `hosni/laravel-edge-trust` will be documented in this fil
 
 ## [Unreleased]
 
+### Fixed
+
+- Document that `EdgeTrust::proxies()` must not be called from Laravel 11+ `withMiddleware` (runs before facades / provider boot; crashes Artisan).
+- Recommend `$middleware->replace(...)` over `prepend` / `trustProxies(at: EdgeTrust::proxies())`; prepend leaves Illuminate's TrustProxies in the stack and clears trusted proxies.
+
 ## [0.1.0] - 2026-06-25
 
 ### Added
