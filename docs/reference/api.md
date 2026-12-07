@@ -86,4 +86,4 @@ Mirrors Artisan `edge-trust:sync`: fetch → validate → cache / archive update
 
 ## TrustProxies middleware
 
-`Hosni\EdgeTrust\Http\Middleware\TrustProxies` extends Laravel's middleware and resolves proxies via `ProxyManager`. Replace your app's TrustProxies with this class, or call `EdgeTrust::proxies()` from bootstrap / your own override — see [Trust Proxies](/guides/trust-proxies).
+`Hosni\EdgeTrust\Http\Middleware\TrustProxies` extends Laravel's middleware and resolves proxies via `ProxyManager`. Replace Illuminate's TrustProxies with this class via `$middleware->replace(...)`, or call `TrustProxies::at(EdgeTrust::proxies())` from a service provider `boot()` / your own override — never from `withMiddleware`. See [Trust Proxies](/guides/trust-proxies).

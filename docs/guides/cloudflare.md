@@ -17,17 +17,16 @@ EDGE_TRUST_PROVIDERS=cloudflare
 
 ## TrustProxies
 
-Once Cloudflare is enabled and EdgeTrust is wired into your TrustProxies middleware, Laravel will treat matching connecting IPs as trusted proxies and read `X-Forwarded-*` headers accordingly.
+Once Cloudflare is enabled and EdgeTrust is wired into TrustProxies, Laravel will treat matching connecting IPs as trusted proxies and read `X-Forwarded-*` headers accordingly.
 
 ```php
-use Hosni\EdgeTrust\Facades\EdgeTrust;
-
-$middleware->trustProxies(
-    at: EdgeTrust::proxies(),
+$middleware->replace(
+    \Illuminate\Http\Middleware\TrustProxies::class,
+    \Hosni\EdgeTrust\Http\Middleware\TrustProxies::class,
 );
 ```
 
-Exact integration patterns for Laravel 11+ bootstrap are covered in [Trust Proxies](/guides/trust-proxies).
+Do not call `EdgeTrust::proxies()` inside `withMiddleware`. Exact integration patterns (including boot-time `TrustProxies::at()`) are covered in [Trust Proxies](/guides/trust-proxies).
 
 ## Origin firewall reminder
 
