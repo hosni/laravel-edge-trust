@@ -1,7 +1,7 @@
 {
     "provider": "aws_cloudfront",
     "display_name": "AWS CloudFront",
-    "fetched_at": "2026-12-05T15:39:11+00:00",
+    "fetched_at": "2026-12-08T18:28:25+00:00",
     "source_urls": [
         "https://ip-ranges.amazonaws.com/ip-ranges.json"
     ],
@@ -263,8 +263,8 @@
     ],
     "metadata": {
         "format": "aws-ip-ranges-json",
-        "syncToken": "1796476025",
-        "createDate": "2026-12-05-13-07-05",
+        "syncToken": "1796744825",
+        "createDate": "2026-12-08-15-47-05",
         "service_filter": "CLOUDFRONT",
         "validation_warnings": [],
         "rejected_count": 0

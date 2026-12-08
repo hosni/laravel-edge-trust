@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 - 2026-12-08
+
+### Changed
+
+- Refresh bundled proxy IP archives from official provider sources.
+
+- `bunny`: IPv4 +0/-3 (606 → 603), IPv6 +0/-0 (350 → 350)
 ## 0.1.2 - 2026-12-05
 
 ### Changed
